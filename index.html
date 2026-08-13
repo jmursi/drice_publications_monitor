@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenya Publication Monitor — DRICE Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --ink-navy:#111f1a;
+  --ledger-green:#173B2B;
+  --ledger-green-light:#2C5B44;
+  --paper:#F6F5EF;
+  --paper-dim:#ECEAE0;
+  --line:#D8D4C4;
+  --stamp-red:#8C2A3B;
+  --stamp-red-soft:#F3E1E1;
+  --stamp-gold:#A97418;
+  --stamp-gold-soft:#F1E5CC;
+  --stamp-grey:#6B6558;
+  --stamp-grey-soft:#E7E4D8;
+  --text-main:#1D2420;
+  --text-sub:#5B6058;
+  --white:#FFFFFF;
+  --radius:2px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper); color:var(--text-main); font-family:'Public Sans', sans-serif; -webkit-font-smoothing:antialiased;}
+::selection{background:var(--stamp-gold-soft);}
+
+/* ---------- Header ---------- */
+header.top{ background:var(--ledger-green); color:var(--paper); border-bottom:6px solid var(--stamp-gold); }
+.top-inner{ max-width:1220px; margin:0 auto; padding:18px 28px 20px; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.brand-eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#C9D8CC; margin-bottom:5px; }
+.brand-title{ font-family:'Fraunces', serif; font-weight:600; font-size:clamp(24px,3.4vw,34px); line-height:1.05; margin:0; letter-spacing:-.01em; }
+.brand-title em{ font-style:italic; font-weight:400; color:#D7C88C; }
+.top-meta{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:#C9D8CC; text-align:right; line-height:1.6; }
+.top-meta .reg-no{ color:var(--stamp-gold); font-weight:600; }
+
+/* ---------- Hero (trimmed) ---------- */
+.hero{ max-width:1220px; margin:0 auto; padding:22px 28px 6px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.hero p{ font-size:13.5px; color:var(--text-sub); max-width:64ch; margin:0; line-height:1.6; }
+.hero .info-btn{
+  font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--stamp-red); border:1px solid var(--stamp-red); background:var(--stamp-red-soft);
+  padding:6px 12px; cursor:pointer; white-space:nowrap; border-radius:var(--radius);
+}
+.assumptions-panel{
+  display:none; max-width:1220px; margin:10px auto 0; padding:14px 28px;
+  font-size:12px; color:var(--text-sub); line-height:1.7; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line);
+}
+.assumptions-panel.open{ display:block; }
+
+/* ---------- Stat strip ---------- */
+.stat-strip{ max-width:1220px; margin:16px auto 0; padding:0 28px; display:flex; gap:10px; flex-wrap:wrap; }
+.stat-chip{ border:1px solid var(--line); background:var(--white); padding:8px 14px; font-size:12px; display:flex; align-items:center; gap:8px; }
+.stat-chip .dot{ width:7px; height:7px; border-radius:50%; flex:none; }
+.stat-chip b{ font-family:'IBM Plex Mono', monospace; }
+
+/* ---------- Search + theme pills ---------- */
+.search-band{ background:var(--paper-dim); border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:18px; }
+.search-inner{ max-width:1220px; margin:0 auto; padding:16px 28px 10px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.search-inner input[type=text]{ flex:1 1 260px; min-width:200px; padding:10px 13px; border:1px solid var(--line); background:var(--white); font-family:'Public Sans',sans-serif; font-size:14px; border-radius:var(--radius); }
+.search-inner input[type=text]:focus{ outline:2px solid var(--ledger-green-light); outline-offset:1px; }
+select{ padding:9px 11px; border:1px solid var(--line); background:var(--white); font-family:'Public Sans',sans-serif; font-size:12.5px; border-radius:var(--radius); color:var(--text-main); }
+.result-count{ font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--text-sub); margin-left:auto; }
+
+.theme-pills{ max-width:1220px; margin:0 auto; padding:0 28px 16px; display:flex; gap:8px; flex-wrap:wrap; }
+.pill{
+  font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.03em;
+  padding:6px 11px; border:1px solid var(--line); background:var(--white); color:var(--text-sub);
+  cursor:pointer; border-radius:20px;
+}
+.pill.active{ background:var(--ledger-green); border-color:var(--ledger-green); color:var(--paper); }
+.pill .n{ opacity:.65; margin-left:4px; }
+
+/* ---------- Legend ---------- */
+.legend-section{ max-width:1220px; margin:0 auto; padding:28px 28px 4px; }
+.legend-section h2, .list-section h2, .admin-section h2{ font-family:'Fraunces', serif; font-weight:600; font-size:18px; margin:0 0 12px; }
+.legend-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+.legend-card{ border:1px solid var(--line); background:var(--white); padding:12px 14px 14px; }
+.badge{ display:inline-flex; align-items:center; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:4px 9px; border:1px solid transparent; margin-bottom:8px; }
+.badge.ok{ background:#E4EEE6; color:var(--ledger-green); border-color:#BFD6C6; }
+.badge.review{ background:var(--stamp-gold-soft); color:var(--stamp-gold); border-color:#E3CE9C; }
+.badge.warn{ background:var(--stamp-red-soft); color:var(--stamp-red); border-color:#DFB9BF; }
+.badge.mute{ background:var(--stamp-grey-soft); color:var(--stamp-grey); border-color:#D6D2C4; }
+.legend-card p{ font-size:12px; color:var(--text-sub); line-height:1.5; margin:0; }
+
+/* ---------- List ---------- */
+.list-section{ max-width:1220px; margin:0 auto; padding:30px 28px 10px; }
+.reg-table{ border-top:1px solid var(--ink-navy); }
+.reg-row{ display:grid; grid-template-columns:2.1fr 1.3fr 1fr 1fr 1.1fr auto; gap:14px; padding:13px 4px; border-bottom:1px solid var(--line); align-items:center; cursor:pointer; }
+.reg-row:hover{ background:var(--white); }
+.reg-row.head{ font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-sub); cursor:default; }
+.reg-row.head:hover{ background:transparent; }
+@media(max-width:820px){ .reg-row{grid-template-columns:1fr; gap:5px;} .reg-row.head{display:none;} }
+.j-name{ font-weight:600; font-size:14px; }
+.j-pub{ font-size:11.5px; color:var(--text-sub); margin-top:2px; }
+.j-field{ font-size:12px; color:var(--text-sub); }
+.chev{ color:var(--text-sub); font-family:'IBM Plex Mono',monospace; font-size:12px; text-align:right; }
+
+.detail{ display:none; padding:4px 4px 18px 4px; border-bottom:1px solid var(--line); background:var(--white); font-size:12.5px; color:var(--text-sub); line-height:1.65; }
+.detail.open{ display:block; }
+.detail .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:8px; }
+.detail .grid .k{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--stamp-grey); display:block; margin-bottom:3px;}
+.detail .grid .v{ color:var(--text-main); font-size:12.5px; }
+
+.empty-state{ padding:36px 10px; text-align:center; color:var(--text-sub); font-size:13px; }
+
+.pagination{ display:flex; align-items:center; justify-content:center; gap:14px; padding:20px 4px 6px; font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--text-sub); }
+.pagination button{ background:var(--white); border:1px solid var(--line); padding:7px 13px; cursor:pointer; font-family:inherit; font-size:11.5px; border-radius:var(--radius); color:var(--text-main); }
+.pagination button:disabled{ opacity:.35; cursor:default; }
+.pagination button:not(:disabled):hover{ border-color:var(--ledger-green-light); }
+
+/* ---------- Admin ---------- */
+.admin-section{ max-width:1220px; margin:0 auto; padding:30px 28px 60px; }
+details.admin{ border:1px solid var(--line); background:var(--white); }
+details.admin summary{ padding:15px 20px; cursor:pointer; font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ledger-green); list-style:none; display:flex; align-items:center; justify-content:space-between; }
+details.admin summary::-webkit-details-marker{ display:none; }
+details.admin summary::after{ content:"＋"; font-family:'Public Sans',sans-serif; font-size:16px; }
+details.admin[open] summary::after{ content:"－"; }
+.admin-form{ padding:6px 20px 22px; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.admin-form label{ font-size:11px; color:var(--text-sub); display:block; margin-bottom:4px; font-family:'IBM Plex Mono',monospace; letter-spacing:.04em; }
+.admin-form input, .admin-form select{ width:100%; padding:9px 11px; border:1px solid var(--line); font-size:13px; border-radius:var(--radius); font-family:'Public Sans',sans-serif; }
+.admin-form .full{ grid-column:1/-1; }
+.admin-actions{ grid-column:1/-1; display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px;}
+button.primary{ background:var(--ledger-green); color:var(--paper); border:none; padding:10px 18px; font-size:13px; font-family:'Public Sans',sans-serif; font-weight:600; cursor:pointer; border-radius:var(--radius); }
+button.primary:hover{ background:var(--ledger-green-light); }
+button.ghost{ background:transparent; border:1px solid var(--line); color:var(--text-main); padding:10px 16px; font-size:13px; cursor:pointer; border-radius:var(--radius); }
+button.ghost:hover{ border-color:var(--ledger-green-light); }
+.form-msg{ font-size:12px; color:var(--ledger-green); }
+.form-msg.err{ color:var(--stamp-red); }
+.tools-row{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+.local-tag{ font-size:11px; color:var(--text-sub); font-family:'IBM Plex Mono',monospace; }
+
+footer{ border-top:1px solid var(--line); padding:20px 28px 28px; max-width:1220px; margin:0 auto; font-size:11px; color:var(--text-sub); line-height:1.6; }
+footer strong{ color:var(--text-main); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <div class="brand-eyebrow">DRICE · Daystar University</div>
+      <h1 class="brand-title">Kenya Publication <em>Monitor</em></h1>
+    </div>
+    <div class="top-meta">Registry build&nbsp;<span class="reg-no">v0.2 — prototype</span><br>Maintained by DRICE Research Office · Nairobi</div>
+  </div>
+</header>
+
+<section class="hero">
+  <p>Journal accreditation registry for Daystar research output — status, indexing, and thematic area in one place.</p>
+  <button class="info-btn" id="infoToggle">Prototype notes ▾</button>
+</section>
+<div class="assumptions-panel" id="assumptionsPanel">
+  Kenya has no single national list like DHET's, so "Eligible" here = indexed in Scopus, WoS, or DOAJ, or CUE-recognised. The list below is illustrative sample data, not a verified Daystar-approved list. Predatory/discontinued entries are fictional placeholders — this prototype doesn't make unverified real-world accusations.
+</div>
+
+<div class="stat-strip" id="statStrip"></div>
+
+<div class="search-band">
+  <div class="search-inner">
+    <input type="text" id="searchInput" placeholder="Search by journal name, publisher, or theme…">
+    <select id="statusFilter">
+      <option value="">All statuses</option>
+      <option value="ok">Eligible</option>
+      <option value="review">Under review</option>
+      <option value="warn">Predatory / delisted</option>
+      <option value="mute">Discontinued / not indexed</option>
+    </select>
+    <select id="indexFilter">
+      <option value="">All indexing</option>
+      <option value="Scopus">Scopus</option>
+      <option value="WoS">Web of Science</option>
+      <option value="DOAJ">DOAJ</option>
+      <option value="AJOL">AJOL</option>
+      <option value="None">Not indexed</option>
+    </select>
+    <span class="result-count" id="resultCount"></span>
+  </div>
+  <div class="theme-pills" id="themePills"></div>
+</div>
+
+<section class="legend-section">
+  <h2>Status key</h2>
+  <div class="legend-grid">
+    <div class="legend-card"><span class="badge ok">Eligible</span><p>Actively publishing and indexed (Scopus, WoS, or DOAJ) or CUE-recognised. Safe for DRICE output reporting.</p></div>
+    <div class="legend-card"><span class="badge review">Under review</span><p>Indexing recently changed or disputed. Confirm with DRICE before relying on it.</p></div>
+    <div class="legend-card"><span class="badge warn">Predatory / delisted</span><p>Matches known predatory patterns or was removed from an index. Do not submit here.</p></div>
+    <div class="legend-card"><span class="badge mute">Discontinued</span><p>Stopped publishing or has no verifiable indexing. Not counted for reporting.</p></div>
+  </div>
+</section>
+
+<section class="list-section">
+  <h2>Journal registry</h2>
+  <div class="reg-table">
+    <div class="reg-row head"><div>Journal</div><div>Theme</div><div>Discipline</div><div>Indexing</div><div>Status</div><div></div></div>
+    <div id="rows"></div>
+  </div>
+  <div class="pagination" id="pagination"></div>
+</section>
+
+<section class="admin-section">
+  <details class="admin" id="adminBlock">
+    <summary>Add a journal to the registry</summary>
+    <div class="admin-form">
+      <div class="full"><label>Journal name</label><input type="text" id="f_name" placeholder="e.g. East African Journal of Applied Statistics"></div>
+      <div><label>Publisher</label><input type="text" id="f_publisher" placeholder="Publisher or host"></div>
+      <div><label>Discipline</label><input type="text" id="f_field" placeholder="e.g. AI & Data Systems"></div>
+      <div>
+        <label>Thematic area</label>
+        <select id="f_theme"></select>
+      </div>
+      <div>
+        <label>Indexing</label>
+        <select id="f_index">
+          <option value="Scopus">Scopus</option><option value="WoS">Web of Science</option>
+          <option value="DOAJ">DOAJ</option><option value="AJOL">AJOL</option><option value="None">Not indexed</option>
+        </select>
+      </div>
+      <div>
+        <label>Status</label>
+        <select id="f_status">
+          <option value="ok">Eligible</option><option value="review">Under review</option>
+          <option value="warn">Predatory / delisted</option><option value="mute">Discontinued / not indexed</option>
+        </select>
+      </div>
+      <div class="full"><label>Notes / reason for status</label><input type="text" id="f_notes" placeholder="Short note a reviewer would find useful"></div>
+      <div class="admin-actions">
+        <button class="primary" id="addBtn" type="button">Add to registry</button>
+        <button class="ghost" id="exportBtn" type="button">Export CSV</button>
+        <button class="ghost" id="resetBtn" type="button">Reset to sample data</button>
+        <span class="form-msg" id="formMsg"></span>
+      </div>
+    </div>
+  </details>
+  <div class="tools-row"><span class="local-tag">Entries you add are saved to your browser only — this prototype has no shared backend yet.</span></div>
+</section>
+
+<footer>
+  <strong>About this prototype.</strong> Status logic follows the shape of CREST's ZA Publications Monitor, substituting Kenya-relevant signals since Kenya has no DHET equivalent. Before real use: replace the sample list with a verified source (Scopus/WoS export, DOAJ API, AJOL directory, CUE guidance), and assign someone accountable for any "predatory" or "under review" call.
+</footer>
+
+<script>
+const THEMES = [
+  "AI, Data Systems & Digital Trust",
+  "Information Systems & Computing",
+  "Business, Entrepreneurship & Innovation",
+  "Education & Educational Technology",
+  "Theology & Religious Studies",
+  "Communication & Media Studies",
+  "Public Health & Health Systems",
+  "Environment, Climate & Sustainability",
+  "Governance, Policy & Development",
+  "Language, Linguistics & NLP",
+  "Law, Ethics & Human Rights",
+  "Multidisciplinary / General Science"
+];
+
+const SAMPLE = [
+  {name:"Data Science Journal", publisher:"CODATA / Ubiquity Press", field:"Data Science", theme:THEMES[0], index:"WoS", status:"ok", notes:"WoS-indexed; strong fit for DCAMD and FOSTER open-science outputs."},
+  {name:"Journal of Big Data", publisher:"Springer", field:"AI & Machine Learning", theme:THEMES[0], index:"Scopus", status:"ok", notes:"Scopus-indexed; open access; used for AI-and-data-systems-for-Africa pillar."},
+  {name:"AI and Ethics", publisher:"Springer", field:"AI Governance & Trust", theme:THEMES[0], index:"Scopus", status:"ok", notes:"Scopus-indexed; relevant to DCAMD's digital trust research line."},
+  {name:"Patterns", publisher:"Cell Press", field:"Data Science", theme:THEMES[0], index:"Scopus", status:"ok", notes:"Scopus/WoS-indexed; open access."},
+  {name:"South African Journal of Information Management", publisher:"AOSIS", field:"Information Systems", theme:THEMES[1], index:"DOAJ", status:"ok", notes:"DOAJ-listed, open access; relevant to DCAMD IS output."},
+  {name:"African Journal of Information Systems", publisher:"Nova Southeastern University", field:"Information Systems", theme:THEMES[1], index:"Scopus", status:"ok", notes:"Scopus-indexed; Africa-focused IS research."},
+  {name:"Electronic Journal of Information Systems in Developing Countries", publisher:"Wiley", field:"IS4D", theme:THEMES[1], index:"Scopus", status:"ok", notes:"Scopus-indexed; strong fit for ICT4D work."},
+  {name:"African Journal of Information and Communication (AJIC)", publisher:"University of the Witwatersrand", field:"ICT4D / Digital Policy", theme:THEMES[1], index:"DOAJ", status:"ok", notes:"DOAJ-listed, open access."},
+  {name:"Journal of African Business", publisher:"Taylor & Francis", field:"Business & Entrepreneurship", theme:THEMES[2], index:"Scopus", status:"ok", notes:"Scopus-indexed; fits IwazoLab commercialisation output."},
+  {name:"Journal of Small Business and Enterprise Development", publisher:"Emerald", field:"Entrepreneurship", theme:THEMES[2], index:"Scopus", status:"ok", notes:"Scopus-indexed."},
+  {name:"African Journal of Science, Technology, Innovation and Development", publisher:"Taylor & Francis / AAS", field:"STI Policy", theme:THEMES[2], index:"Scopus", status:"ok", notes:"Indexed in Scopus; used for AAS-affiliated policy-facing work."},
+  {name:"International Journal of Entrepreneurial Behavior & Research", publisher:"Emerald", field:"Entrepreneurship", theme:THEMES[2], index:"Scopus", status:"ok", notes:"Scopus-indexed; commercialisation-adjacent."},
+  {name:"International Journal of Educational Development", publisher:"Elsevier", field:"Education Policy", theme:THEMES[3], index:"Scopus", status:"ok", notes:"Scopus-indexed; widely used in African education research."},
+  {name:"Computers and Education: Artificial Intelligence", publisher:"Elsevier", field:"EdTech / AI", theme:THEMES[3], index:"Scopus", status:"ok", notes:"Scopus-indexed; fits AI-in-education output."},
+  {name:"Journal of Learning for Development", publisher:"Commonwealth of Learning", field:"EdTech / ODL", theme:THEMES[3], index:"DOAJ", status:"ok", notes:"DOAJ-listed, open access."},
+  {name:"International Journal of Educational Technology in Africa", publisher:"Illustrative sample publisher", field:"EdTech", theme:THEMES[3], index:"None", status:"review", notes:"Sample placeholder — accreditation status needs manual verification."},
+  {name:"Studies in World Christianity", publisher:"Edinburgh University Press", field:"Theology", theme:THEMES[4], index:"Scopus", status:"ok", notes:"Scopus-indexed; relevant to Daystar's theology faculty."},
+  {name:"Journal of African Christian Thought", publisher:"Africa Christian Textbooks", field:"Theology", theme:THEMES[4], index:"AJOL", status:"ok", notes:"AJOL-hosted; long publication record."},
+  {name:"East African Theological Review", publisher:"Regional consortium (illustrative)", field:"Theology & Religious Studies", theme:THEMES[4], index:"None", status:"mute", notes:"Sample entry — no verifiable indexing found; not a real designation."},
+  {name:"Journal of African Media Studies", publisher:"Intellect", field:"Media Studies", theme:THEMES[5], index:"Scopus", status:"ok", notes:"Scopus-indexed; core journal for communication faculty."},
+  {name:"African Journalism Studies", publisher:"Taylor & Francis", field:"Journalism", theme:THEMES[5], index:"Scopus", status:"ok", notes:"Scopus-indexed."},
+  {name:"Communicatio: South African Journal for Communication Theory and Research", publisher:"Taylor & Francis", field:"Communication", theme:THEMES[5], index:"Scopus", status:"ok", notes:"Scopus-indexed."},
+  {name:"BMC Public Health", publisher:"BioMed Central", field:"Public Health", theme:THEMES[6], index:"Scopus", status:"ok", notes:"Scopus/WoS-indexed; open access; heavily used across health faculties."},
+  {name:"African Journal of Disability", publisher:"AOSIS", field:"Disability Studies", theme:THEMES[6], index:"Scopus", status:"ok", notes:"Scopus-indexed; open access."},
+  {name:"African Health Sciences", publisher:"Makerere University", field:"Public Health", theme:THEMES[6], index:"Scopus", status:"ok", notes:"Scopus-indexed; regional flagship health journal."},
+  {name:"African Population Studies", publisher:"Union for African Population Studies", field:"Demography & Public Health", theme:THEMES[6], index:"AJOL", status:"ok", notes:"AJOL-hosted; long publication history."},
+  {name:"Environmental Research Letters", publisher:"IOP Publishing", field:"Climate Science", theme:THEMES[7], index:"Scopus", status:"ok", notes:"Scopus/WoS-indexed; fits Climate Change Lab output."},
+  {name:"Climate and Development", publisher:"Taylor & Francis", field:"Climate Policy", theme:THEMES[7], index:"Scopus", status:"ok", notes:"Scopus-indexed."},
+  {name:"African Journal of Environmental Science and Technology", publisher:"Academic Journals", field:"Environmental Science", theme:THEMES[7], index:"AJOL", status:"review", notes:"AJOL presence confirmed; Scopus/WoS status unclear — verify before citing."},
+  {name:"Journal of Eastern African Studies", publisher:"Taylor & Francis", field:"Governance & Development", theme:THEMES[8], index:"Scopus", status:"ok", notes:"Scopus-indexed; regional governance and development flagship."},
+  {name:"African Journal of Governance and Development", publisher:"University of the Free State", field:"Governance & Policy", theme:THEMES[8], index:"AJOL", status:"ok", notes:"AJOL-hosted; used for research-policy engagement writing."},
+  {name:"Development Policy Review", publisher:"Wiley", field:"Development Policy", theme:THEMES[8], index:"Scopus", status:"ok", notes:"Scopus-indexed."},
+  {name:"Kenya Journal of Applied Economics (discontinued sample)", publisher:"Illustrative sample publisher", field:"Economics", theme:THEMES[8], index:"None", status:"mute", notes:"Fictional placeholder illustrating a 'discontinued' entry."},
+  {name:"Journal of Language, Technology & Entrepreneurship in Africa", publisher:"University of Botswana", field:"NLP / Language Technology", theme:THEMES[9], index:"AJOL", status:"review", notes:"AJOL presence confirmed; verify before citing for HelaNLP outputs."},
+  {name:"Language Matters", publisher:"Taylor & Francis", field:"Linguistics", theme:THEMES[9], index:"Scopus", status:"ok", notes:"Scopus-indexed; strong fit for dialect and NLP research."},
+  {name:"Southern African Linguistics and Applied Language Studies", publisher:"Taylor & Francis", field:"Applied Linguistics", theme:THEMES[9], index:"Scopus", status:"ok", notes:"Scopus-indexed."},
+  {name:"African Human Rights Law Journal", publisher:"University of Pretoria", field:"Human Rights Law", theme:THEMES[10], index:"Scopus", status:"ok", notes:"Scopus-indexed; open access."},
+  {name:"Journal of African Law", publisher:"Cambridge University Press", field:"Law", theme:THEMES[10], index:"Scopus", status:"ok", notes:"Scopus-indexed; long-standing regional law journal."},
+  {name:"PLOS ONE", publisher:"PLOS", field:"Multidisciplinary Science", theme:THEMES[11], index:"Scopus", status:"ok", notes:"Scopus/WoS-indexed; open access; broad multidisciplinary fit."},
+  {name:"Scientific African", publisher:"Elsevier / Next Einstein Forum", field:"Multidisciplinary Science", theme:THEMES[11], index:"Scopus", status:"ok", notes:"Scopus-indexed; open access; Africa-wide multidisciplinary venue."},
+  {name:"Global Journal of Emerging Multidisciplinary Research", publisher:"Illustrative sample publisher", field:"Multidisciplinary", theme:THEMES[11], index:"None", status:"warn", notes:"Fictional placeholder illustrating a predatory pattern — not a real journal or accusation."},
+  {name:"Cogent Social Sciences", publisher:"Taylor & Francis", field:"Social Sciences", theme:THEMES[11], index:"DOAJ", status:"review", notes:"DOAJ-listed; megajournal model — confirm current departmental acceptance before relying on it."},
+];
+
+let registry = [];
+let activeTheme = "";
+let currentPage = 1;
+const PAGE_SIZE = 12;
+
+function statusMeta(s){
+  return {
+    ok:{label:"Eligible", cls:"ok"},
+    review:{label:"Under review", cls:"review"},
+    warn:{label:"Predatory / delisted", cls:"warn"},
+    mute:{label:"Discontinued", cls:"mute"}
+  }[s] || {label:s, cls:"mute"};
+}
+
+async function loadRegistry(){
+  try{
+    const stored = await window.storage.get('kenya-pub-monitor:registry-v2');
+    if(stored && stored.value){ registry = JSON.parse(stored.value); return; }
+  }catch(e){ /* not stored yet */ }
+  registry = SAMPLE.slice();
+  await saveRegistry();
+}
+async function saveRegistry(){
+  try{ await window.storage.set('kenya-pub-monitor:registry-v2', JSON.stringify(registry), false); }
+  catch(e){ console.error('Could not save registry', e); }
+}
+
+function renderStatStrip(){
+  const counts = {ok:0, review:0, warn:0, mute:0};
+  registry.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+  const colors = {ok:'#173B2B', review:'#A97418', warn:'#8C2A3B', mute:'#6B6558'};
+  const labels = {ok:'eligible', review:'under review', warn:'predatory/delisted', mute:'discontinued'};
+  document.getElementById('statStrip').innerHTML =
+    `<div class="stat-chip"><b>${registry.length}</b>&nbsp;journals tracked</div>` +
+    Object.keys(counts).map(k=>`<div class="stat-chip"><span class="dot" style="background:${colors[k]}"></span><b>${counts[k]}</b>&nbsp;${labels[k]}</div>`).join("");
+}
+
+function renderThemePills(){
+  const counts = {};
+  registry.forEach(r=>counts[r.theme]=(counts[r.theme]||0)+1);
+  const all = `<button class="pill ${activeTheme===''?'active':''}" data-theme="">All themes<span class="n">${registry.length}</span></button>`;
+  const rest = THEMES.map(t=>`<button class="pill ${activeTheme===t?'active':''}" data-theme="${t}">${t}<span class="n">${counts[t]||0}</span></button>`).join("");
+  document.getElementById('themePills').innerHTML = all + rest;
+  document.querySelectorAll('.pill').forEach(p=>{
+    p.addEventListener('click', ()=>{ activeTheme = p.getAttribute('data-theme'); currentPage = 1; renderRows(); renderThemePills(); });
+  });
+}
+
+function matchesFilters(row, q, statusF, indexF){
+  const hay = (row.name+" "+row.publisher+" "+row.field+" "+row.theme).toLowerCase();
+  if(q && !hay.includes(q.toLowerCase())) return false;
+  if(statusF && row.status!==statusF) return false;
+  if(indexF && row.index!==indexF) return false;
+  if(activeTheme && row.theme!==activeTheme) return false;
+  return true;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function renderRows(){
+  const q = document.getElementById('searchInput').value.trim();
+  const statusF = document.getElementById('statusFilter').value;
+  const indexF = document.getElementById('indexFilter').value;
+  const filtered = registry.filter(r=>matchesFilters(r,q,statusF,indexF));
+
+  document.getElementById('resultCount').textContent = filtered.length + " of " + registry.length + " journals";
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if(currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+
+  const rowsEl = document.getElementById('rows');
+  if(!pageItems.length){
+    rowsEl.innerHTML = `<div class="empty-state">No journal matches that search. Try a broader term, or add it below.</div>`;
+  } else {
+    rowsEl.innerHTML = pageItems.map((r)=>{
+      const meta = statusMeta(r.status);
+      const rid = registry.indexOf(r);
+      return `
+        <div class="reg-row" data-rid="${rid}">
+          <div><div class="j-name">${escapeHtml(r.name)}</div><div class="j-pub">${escapeHtml(r.publisher)}</div></div>
+          <div class="j-field">${escapeHtml(r.theme)}</div>
+          <div class="j-field">${escapeHtml(r.field)}</div>
+          <div class="j-field">${escapeHtml(r.index)}</div>
+          <div><span class="badge ${meta.cls}">${meta.label}</span></div>
+          <div class="chev">＋</div>
+        </div>
+        <div class="detail" id="detail-${rid}">
+          <div class="grid">
+            <div><span class="k">Publisher</span><span class="v">${escapeHtml(r.publisher)}</span></div>
+            <div><span class="k">Theme</span><span class="v">${escapeHtml(r.theme)}</span></div>
+            <div><span class="k">Discipline</span><span class="v">${escapeHtml(r.field)}</span></div>
+            <div><span class="k">Indexing</span><span class="v">${escapeHtml(r.index)}</span></div>
+            <div><span class="k">Status</span><span class="v">${meta.label}</span></div>
+          </div>
+          <div style="margin-top:8px;"><span class="k" style="display:block;margin-bottom:3px;">Reasoning</span>${escapeHtml(r.notes||"No notes recorded.")}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.querySelectorAll('.reg-row[data-rid]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const rid = el.getAttribute('data-rid');
+        const det = document.getElementById('detail-'+rid);
+        const wasOpen = det.classList.contains('open');
+        document.querySelectorAll('.detail.open').forEach(d=>d.classList.remove('open'));
+        document.querySelectorAll('.chev').forEach(c=>c.textContent = '＋');
+        if(!wasOpen){ det.classList.add('open'); el.querySelector('.chev').textContent = '－'; }
+      });
+    });
+  }
+
+  const pag = document.getElementById('pagination');
+  if(filtered.length <= PAGE_SIZE){
+    pag.innerHTML = "";
+  } else {
+    pag.innerHTML = `
+      <button id="prevPage" ${currentPage<=1?'disabled':''}>← Prev</button>
+      <span>Page ${currentPage} of ${totalPages} — showing ${filtered.length? start+1:0}–${Math.min(start+PAGE_SIZE, filtered.length)} of ${filtered.length}</span>
+      <button id="nextPage" ${currentPage>=totalPages?'disabled':''}>Next →</button>
+    `;
+    const prevBtn = document.getElementById('prevPage');
+    const nextBtn = document.getElementById('nextPage');
+    if(prevBtn) prevBtn.addEventListener('click', ()=>{ currentPage--; renderRows(); window.scrollTo({top:document.querySelector('.list-section').offsetTop-10, behavior:'smooth'}); });
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{ currentPage++; renderRows(); window.scrollTo({top:document.querySelector('.list-section').offsetTop-10, behavior:'smooth'}); });
+  }
+}
+
+function renderAll(){ renderStatStrip(); renderThemePills(); renderRows(); }
+
+document.getElementById('infoToggle').addEventListener('click', ()=>{
+  const p = document.getElementById('assumptionsPanel');
+  p.classList.toggle('open');
+});
+document.getElementById('searchInput').addEventListener('input', ()=>{ currentPage=1; renderRows(); });
+document.getElementById('statusFilter').addEventListener('change', ()=>{ currentPage=1; renderRows(); });
+document.getElementById('indexFilter').addEventListener('change', ()=>{ currentPage=1; renderRows(); });
+
+const themeSelect = document.getElementById('f_theme');
+themeSelect.innerHTML = THEMES.map(t=>`<option value="${t}">${t}</option>`).join("");
+
+document.getElementById('addBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('f_name').value.trim();
+  const publisher = document.getElementById('f_publisher').value.trim() || "—";
+  const field = document.getElementById('f_field').value.trim() || "—";
+  const theme = document.getElementById('f_theme').value;
+  const index = document.getElementById('f_index').value;
+  const status = document.getElementById('f_status').value;
+  const notes = document.getElementById('f_notes').value.trim();
+  const msg = document.getElementById('formMsg');
+  if(!name){ msg.textContent = "Journal name is required."; msg.className = "form-msg err"; return; }
+  registry.unshift({name, publisher, field, theme, index, status, notes});
+  await saveRegistry();
+  currentPage = 1;
+  renderAll();
+  msg.textContent = "Added to registry.";
+  msg.className = "form-msg";
+  document.getElementById('f_name').value = "";
+  document.getElementById('f_publisher').value = "";
+  document.getElementById('f_field').value = "";
+  document.getElementById('f_notes').value = "";
+});
+
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  registry = SAMPLE.slice();
+  await saveRegistry();
+  currentPage = 1;
+  renderAll();
+  const msg = document.getElementById('formMsg');
+  msg.textContent = "Registry reset to sample data.";
+  msg.className = "form-msg";
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const header = ["Journal","Publisher","Theme","Discipline","Indexing","Status","Notes"];
+  const lines = [header.join(",")].concat(registry.map(r=>{
+    const meta = statusMeta(r.status);
+    return [r.name, r.publisher, r.theme, r.field, r.index, meta.label, r.notes||""]
+      .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",");
+  }));
+  const blob = new Blob([lines.join("\n")], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = "kenya-publication-monitor-registry.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+(async function init(){ await loadRegistry(); renderAll(); })();
+</script>
+</body>
+</html>
